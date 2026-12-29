@@ -1,0 +1,139 @@
+86 automated tests passed. New tests cover visible-gate up/down separation,
+32-pixel movement, repeated scans remaining bounded and reverse-flex panes.
+Existing manual-scroll cancellation, focus lifecycle and limits tests pass.
+JS syntax and ZIP integrity checked; LIVE CHROME ACCEPTANCE UNVERIFIED.
+
+1.7.7 review gate recheck
+If a recognized approval gate stays disabled after reaching bottom, the unchanged
+pane gets ONE up/down recheck while visible (including emulated visibility): up
+to 32 pixels away from bottom, then back to bottom on a separate scan at least
+1 second later. The sequence stops if the gate clears or manual movement is
+observed. No forced button enabling, repeated loop or synthetic scroll events.
+Pause, monitoring focus, request/session limits and click accounting remain.
+User observation motivated this change; scrolling speed is not established as
+the cause. The real Claude gate response still requires live verification.
+
+1.7.7: monitoring focus correction
+Chrome input mode now holds focus emulation for the monitored session from WATCH
+registration, before rendering/approval recognition, between clicks and during
+review scrolling. Clicks reuse the owned debugger connection. The debugging
+banner remains while running. No tab activation or OS mouse movement.
+Pause/manual recording, expiry checks, navigation/reload and tab closure release
+focus and detach. In-flight mouse/key cancellation completes before detaching.
+Pause and limits remain enforced. monitor-focus events and monitorFocus in JSON
+indicate monitoring focus; document visibility can be emulated while active.
+
+84 Node VM fixture tests passed. Tests now include actual background worker
+registration and pulse wiring, focus before scan without a button, Pause/expiry/
+navigation/reload/closure cleanup, shared attachment reuse, duplicate cleanup,
+revoked authorization and Pause during leased mouse-down. JS syntax, manifest
+references and ZIP integrity checked.
+UNVERIFIED in live Chrome: sustained emulation making Claude render hidden
+approvals and successful acceptance, actual worker lifecycle/Chrome banner,
+OS sleep/lock behavior. This corrects focus placement, not a proven live fix.
+
+1.7.7: Chrome input now enables Emulation.setFocusEmulationEnabled for the
+owned debugger attachment, revalidates the request, dispatches input, and resets
+focus emulation in finally before detaching. It never activates a browser tab.
+Enable Use Chrome input to use this path. Pause, session identity, click limits
+and bounded retries remain enforced. Diagnostic delivery results record whether
+focus emulation was used. Unsupported emulation stops delivery without fallback.
+This targets the hidden-page focus hypothesis, not a confirmed root cause.
+
+77 Node VM tests passed. New checks verify focus emulation brackets input,
+reset is attempted before detach on success, dispatch failure and Pause during
+attach. Existing transport cancellation, scope, limits and controller tests pass.
+JS syntax and ZIP integrity checked. LIVE CHROME: UNVERIFIED. These tests do not
+establish Claude acceptance or how focus emulation affects Claude rendering.
+
+1.7.7: hidden review scroll recovery
+A hidden-tab scroll can reach the bottom while the approval remains disabled.
+On return to visible, the same unchanged pane gets ONE recovery sequence:
+4 pixels away from bottom, then bottom on a later scan at least 1 second later.
+No synthetic scroll events, forced button enabling or tab activation. Manual
+position changes cancel recovery. Existing pause, limits and scroll rate remain.
+This repairs the one-shot review latch; it is not proof of background acceptance.
+
+75 Node VM tests passed. New tests cover hidden-to-visible unchanged-height
+recovery, two separate phases, repeated visibility changes not repeating the
+sequence, and manual movement cancelling pending recovery. JS syntax and ZIP
+integrity checked. Live Chrome gate clearance remains UNVERIFIED.
+User log (7) had 0 attempts; hidden pane moved to 285.6/286, gate stayed disabled
+through return to visible. Manual scrolling then preceded actionable state.
+
+1.7.7: 73 Node VM fixture tests passed; shipped JS syntax and ZIP integrity checked.
+New tests: 2 hidden Chrome deliveries reserve the final attempt over 10 background
+checks; visible-tab event resumes mouse delivery despite advertised shortcut;
+repeated visibility changes do not reset the budget. Pause, expiry and total
+click limit prevent reserved delivery.
+
+Observed in user logs (5) and (6), same run with manual comparison appended:
+- review pane moved from 0 to 125.6; disabled approval became actionable
+- foreground approval UI cleared after 2 Chrome mouse attempts
+- later hidden approval received 2 trusted clicks but did not clear
+- shortcut had key-up observed without a key-down observation
+- 2 later manual foreground clicks were followed by absent approval controls
+These observations do not establish the cause of hidden-tab nonacceptance.
+
+UNVERIFIED in live Chrome: the new reserved foreground retry and continued
+background approval acceptance. No live Chrome session was accessed here.
+
+Prior validation record follows:
+1.7.7 changes tested in Node VM fixtures:
+- recognized disabled primary approval can locate a review pane without exact notice text
+- tool payloads exceeding 16,000 characters do not hide approval context
+- disabled Deny controls still establish card context
+- review follows lazy pane growth at most 3 times; manual position changes are preserved
+- slow Chrome dispatch receives the full retry delay after completion
+- scroll decisions are included in trace without tool payloads
+
+1.7.7 VALIDATION
+Executed: node --test tests/*.cjs — 71 tests passed.
+Tests load actual shipped code into Node VM fixtures with mocked Chrome/DOM APIs.
+
+New / updated behavior tested:
+- failed request exhausts 3 attempts and remains watched; no more clicks across
+  30 subsequent background-length scan intervals
+- UI clearance after manual intervention allows a later request automatically
+- session expiry and global limits still stop a blocked watch
+- third Chrome attempt uses the exact advertised primary Allow once shortcut
+- opt-out and unadvertised shortcut retain mouse delivery
+- shortcut transport emits only Enter rawKeyDown/keyUp with Control modifier
+- invalid shortcut rejected before attachment
+- Pause after shortcut down releases Enter without Control and detaches
+Existing tests rerun:
+- mouse transport target/URL/sender/frame validation, sequencing, attachment
+  conflicts, Pause/cancellation, moved target, errors and cleanup
+- bounded DOM retries, stable/transient disappearance, identity ambiguity,
+  disabled/hidden controls, session/Pause/navigation/attempt limits
+- multiple/unknown layouts and Always opt-in; stale reveal target
+- hidden-page scans with 30-second / five-minute scheduling gaps
+- actual event observation vs API return, unrelated input, manual recording
+- visibility/readiness evidence, bounded trace, no fingerprint/SQL export
+- approval inspector with pointer-events:none disabled review fixture
+- nested/reversed conversation scroll selection and exclusions/rate bound
+- one review-pane movement, manual scroll preserved, no synthetic scroll events
+
+Also executed: all JS syntax checks; manifest version and all referenced scripts,
+worker import and popup element IDs; ZIP integrity.
+
+Not verified in live Chrome:
+Shortcut handler routing or acceptance in Claude, automatic foreground/background
+approval, real event trust/propagation, debugger banner/attachment and viewport
+changes, popup/download behavior, worker lifecycle, actual alarms, Windows lock
+and sleep. No local Chrome binary was available and no user's live browser was
+accessed. This package is implemented and simulated-tested; do not describe it
+as a proven repair for live automatic acceptance.
+The notifier logs established background detection, not automatic acceptance.
+
+1.7.7 additional tests (all rerun, 71 total):
+- query/hash changes on explicit session path keep controller armed; another
+  session stops, with only component-change flags in the trace
+- runtime property getter throwing Extension context invalidated is caught
+- asynchronous stop-message rejection is handled and recorded
+- invalidated runtime stops before further DOM click attempts
+- pure shared scope comparison: query/hash/trailing slash, origin/session change,
+  invalid URLs, unknown route formats retaining strict matching
+The background worker uses the shared comparator; its new wiring was inspected
+and dependency-checked, not exercised in a live worker. The user-provided stack
+contains no exception headline, so the precise original exception is unknown.

@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "CC Helper",
+  "version": "1.7.7",
+  "description": "Opt-in approval auto-clicker for Claude Code on the web. By Aymen Adhami. Unofficial. Use at your own risk.",
+  "homepage_url": "https://github.com/aymenadhami/cc-helper",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "activeTab",
+    "alarms",
+    "storage",
+    "power",
+    "idle",
+    "debugger"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "CC Helper",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://claude.ai/code*"
+      ],
+      "js": [
+        "session-scope.js",
+        "approval-core.js",
+        "scroll-helper.js",
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}

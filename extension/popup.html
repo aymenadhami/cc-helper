@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>CC Helper</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <h1>CC Helper <small>1.7.7</small></h1>
+  <p>Runs in this Claude Code tab without switching tabs or moving your mouse.</p>
+  <p class="notice"><strong>Use at your own risk.</strong> When enabled, this approves matching tool requests, including database writes and deletions. It does not judge whether the operation is correct.</p>
+  <p id="scope" class="scope"></p>
+  <label>Stop after <input id="minutes" type="number" value="120" min="1" max="480"> minutes</label>
+  <label>Click limit <input id="limit" type="number" value="250" min="1" max="2000"></label>
+  <label class="check"><input id="browser-input" type="checkbox"> Use Chrome input instead of DOM clicks (requires debugging permission).</label>
+  <label class="check"><input id="shortcut" type="checkbox" checked> On the third attempt, use Ctrl+Enter only when advertised by Allow once (Chrome input mode).</label>
+  <p class="small">Opt-in: Chrome keeps the debugging banner on while running so background rendering stays focused. Close DevTools for this tab before starting this mode. The helper targets this session only.</p>
+  <label class="check"><input id="scroll" type="checkbox" checked> Scroll the conversation to load approval buttons.</label>
+  <label class="check"><input id="awake" type="checkbox" checked> Keep computer awake while running (screen may lock or turn off).</label>
+  <label class="check"><input id="always" type="checkbox"> Use “Always allow” only if “Allow once” is unavailable.</label>
+  <p class="small">“Always allow” may grant lasting permission in Claude. Pausing this helper does not revoke that permission.</p>
+  <div class="buttons"><button id="start" disabled>Start in this session</button><button id="stop" disabled>Pause</button></div>
+  <p id="status" role="status">Checking this tab…</p>
+  <p id="count"></p>
+  <p id="background" class="small"></p>
+  <p id="power" class="small"></p>
+  <details><summary>Scan details (no SQL)</summary><pre id="diagnostics"></pre></details>
+  <details open><summary>Background evidence (no SQL)</summary><pre id="evidence"></pre><button id="save-evidence">Save diagnostic log</button><button id="manual-evidence">Record manual click (pauses helper)</button></details>
+  <ul id="history"></ul>
+  <p class="small">Developed by <a href="https://github.com/aymenadhami" target="_blank" rel="noopener">Aymen Adhami</a>. Unofficial; not affiliated with or endorsed by Anthropic. Provided as is, without warranty.</p>
+  <script src="popup.js"></script>
+</body></html>

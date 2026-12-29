@@ -1,0 +1,190 @@
+1.7.7 review gate recheck
+If a recognized approval gate stays disabled after reaching bottom, the unchanged
+pane gets ONE up/down recheck while visible (including emulated visibility): up
+to 32 pixels away from bottom, then back to bottom on a separate scan at least
+1 second later. The sequence stops if the gate clears or manual movement is
+observed. No forced button enabling, repeated loop or synthetic scroll events.
+Pause, monitoring focus, request/session limits and click accounting remain.
+User observation motivated this change; scrolling speed is not established as
+the cause. The real Claude gate response still requires live verification.
+
+1.7.7: monitoring focus correction
+Chrome input mode now holds focus emulation for the monitored session from WATCH
+registration, before rendering/approval recognition, between clicks and during
+review scrolling. Clicks reuse the owned debugger connection. The debugging
+banner remains while running. No tab activation or OS mouse movement.
+Pause/manual recording, expiry checks, navigation/reload and tab closure release
+focus and detach. In-flight mouse/key cancellation completes before detaching.
+Pause and limits remain enforced. monitor-focus events and monitorFocus in JSON
+indicate monitoring focus; document visibility can be emulated while active.
+
+1.7.7: Chrome input now enables Emulation.setFocusEmulationEnabled for the
+owned debugger attachment, revalidates the request, dispatches input, and resets
+focus emulation in finally before detaching. It never activates a browser tab.
+Enable Use Chrome input to use this path. Pause, session identity, click limits
+and bounded retries remain enforced. Diagnostic delivery results record whether
+focus emulation was used. Unsupported emulation stops delivery without fallback.
+This targets the hidden-page focus hypothesis, not a confirmed root cause.
+
+1.7.7: hidden review scroll recovery
+A hidden-tab scroll can reach the bottom while the approval remains disabled.
+On return to visible, the same unchanged pane gets ONE recovery sequence:
+4 pixels away from bottom, then bottom on a later scan at least 1 second later.
+No synthetic scroll events, forced button enabling or tab activation. Manual
+position changes cancel recovery. Existing pause, limits and scroll rate remain.
+This repairs the one-shot review latch; it is not proof of background acceptance.
+
+1.7.7 recovery change:
+After two Chrome deliveries finish while hidden without UI clearance, hold the
+third attempt until the tab is visible. The reserved attempt uses mouse input,
+not the shortcut. Visibility does not reset the budget: maximum 3 per request.
+Pause, deadline, session identity and total click limit apply while waiting.
+The extension does not activate a tab. This is foreground recovery, not a fix
+for Claude ignoring delivered clicks in a hidden tab.
+Review trace timestamps now remain ISO strings (scrollAt holds scroll timing).
+
+1.7.7: fixes context detection for large tool payloads and disabled card controls.
+A recognized disabled primary approval can trigger bounded review-pane scrolling
+even if the exact review notice is missing. It never enables a disabled button.
+Review may follow lazy height growth up to 3 moves, stopping if manually moved.
+Retry delays begin after Chrome delivery completes. Trace includes review decisions.
+Three failed attempts still block that request; returning to the tab does not reset
+the budget. Trusted input delivery is not proof of Claude accepting an approval.
+
+1.7.7 RUNTIME GUARD AND SESSION-URL HANDLING
+Your 1.7.0 log explicitly stopped at 15:50:03Z because the URL changed, after
+four trusted automatic click sequences had reached the expected Allow once
+control. It recorded 3 extra manual clicks later. No actionable approval was
+observed during the hidden intervals in that run. This does not establish
+reliable hidden-tab acceptance, nor prove why the URL changed.
+
+Changes:
+- All runtime access for stop notification now sits inside exception handling,
+  including reading chrome.runtime. Promise rejection is also handled. A dead
+  extension context stops further attempts and records a category where possible.
+  Old scripts cannot recover a runtime invalidated by extension reload: reload
+  the Claude tab after updating. The supplied stack lacked its exception headline;
+  invalidation is a protected failure mode, not a confirmed cause of that error.
+- Recognized explicit session paths (for example /code/session_abc) tolerate
+  query/hash changes and a trailing slash. Changing the session path or origin
+  still stops. Unknown route formats keep exact-URL matching. The same comparison
+  is used by content, background watch, browser transport and manual recording.
+- A URL transition records only changed-component flags (origin/path/query/hash),
+  never actual URL/query values in the diagnostic export.
+
+Install: replace ALL files, including new session-scope.js; reload the extension
+AND the Claude tab, verify 1.7.7. Clear old extension errors so a fresh failure
+is distinguishable. If a fresh error remains, include its first exception line
+as well as stack/location in the report.
+
+About the proposed labels/React causes: this trace recognized Allow once and
+observed trusted pointerdown/mousedown/pointerup/mouseup/click events on its intended
+button, all defaultPrevented:false. Label mismatch or a missing pointer sequence
+therefore does not explain that captured sequence. Generic Accept/Apply/Run labels
+are not added as blanket approvals; adding other confirmation layouts requires
+their actual card context. Existing Allow once/Always allow handling is preserved.
+
+69 automated tests passed, including runtime getter failures and explicit-session
+query/hash navigation. The runtime guard and revised scope handling have not been
+verified live in your Chrome. Existing automatic approval limitations remain.
+
+Claude Code Approval Helper 1.7.7 — AUTOMATIC APPROVAL HELPER
+
+UPDATE / START
+1. Replace ALL extension files; Reload at chrome://extensions, then reload the
+   Claude Code tab. Verify 1.7.7. Disable any separate Manual Notifier extension
+   during this test to avoid mixing its notifications/logs with this helper.
+2. Close DevTools for this tab. Select "Use Chrome input instead of DOM clicks".
+   This requires the debugger permission already introduced in 1.6.0.
+3. Leave "On the third attempt, use Ctrl+Enter only when advertised by Allow once"
+   checked to enable the new fallback. Choose session duration / attempt limit.
+4. Start only in the intended session. This approves recognized tool requests,
+   including writes/deletions; it does not assess operation correctness or cost.
+5. Pause stops automated actions. Save diagnostic log exports local evidence.
+
+CHANGES IN 1.7.7
+- After 3 attempts fail to clear one request, the helper now remains armed and
+  watches that request, without further clicks. It reports Blocked instead of
+  silently ending the session. Manual approval and subsequent UI clearance can
+  unblock it. The session duration, global click limit and explicit Pause remain.
+- In opted-in Chrome input mode, attempts 1 and 2 use browser mouse input. If
+  Allow once is still pending, attempt 3 uses Control+Enter only when the single
+  recognized, enabled Allow once button is marked data-approval-primary and its
+  aria-keyshortcuts explicitly says Control+Enter (or Ctrl+Enter). Otherwise it
+  remains a mouse attempt. No keyboard shortcut is sent to Always allow or inferred
+  from arbitrary page text. You can turn the shortcut fallback off before Start.
+- Keyboard input uses Chrome's Input.dispatchKeyEvent, with Control modifier on
+  Enter down/up. It does not type text or send an unmodified Enter. Authorization
+  is checked before the key event; cancellation releases the key without Control.
+- Rejects controls under content-visibility:hidden and controls Chrome's native
+  checkVisibility() reports as not rendered, where that API is available.
+- Retains actual pointer/click event evidence and adds recording of the dispatched
+  Enter shortcut event. Only Enter is logged for the helper's shortcut attempt;
+  other keyboard input is not collected. Key receipt is not acceptance proof.
+
+WHAT THE SUPPLIED LOGS ESTABLISH
+Manual Notifier 1.0.1 logs show background polling and button detection working;
+an approval can become actionable while hidden. Those logs contain manual clicks,
+not automatic click failures. Earlier Approval Helper 1.6.0 logs show Chrome mouse
+input APIs returning success without UI clearance. They do not identify the exact
+handler failure. The new shortcut path is an alternative to test, NOT a verified
+root-cause fix or a promise of unattended Chrome operation.
+
+LIMITS / REQUEST TRACKING
+Defaults 120 minutes / 250 attempts; maxima 480 minutes / 2,000 attempts. Every
+mouse, DOM or shortcut attempt consumes the global attempt limit. Maximum 3 per
+pending fingerprint, with minimum waits of 2 seconds then 5 seconds. Exhaustion
+blocks that request, not the whole session. The whole session still stops on
+expiry, click limit, explicit Pause, navigation, unknown/multiple prompt layouts,
+ambiguous changed request text without an observed control gap, unreadable UI,
+or failed/timed-out browser delivery requiring user intervention.
+Changed text alone cannot reset the retry budget. A distinct request after an
+observed control gap can proceed, while the old acceptance remains unconfirmed.
+Sustained absence on two scans at least 1.5 seconds apart counts as UI clearance,
+not server acceptance. A later identical request can proceed after that clearance.
+No server request ID is available; text fingerprints and virtualization have limits.
+Allow once is preferred; Always allow remains opt-in and never replaces a disabled
+Allow once. Pausing/removing does not revoke Always allow grants already in Claude.
+
+CHROME INPUT SCOPE / PERMISSIONS
+Debugger is a broad Chrome permission. This implementation only attaches to the
+armed top-level Claude session identity and sends Input.dispatchMouseEvent or
+Input.dispatchKeyEvent. It never evaluates page code, reads network traffic, calls
+private Claude APIs, activates a tab or moves the OS mouse. Chrome shows a debugging
+banner. Other debugger clients / DevTools can prevent attachment. Mouse delivery
+revalidates and hit-tests its target before press/release. Shortcut delivery also
+requires the exact recognized advertised shortcut each time authorization is read.
+Pause, expiry, navigation and stale/moved targets invalidate queued delivery.
+Already delivered operations cannot be undone. Input has a 10-second authorization
+deadline, no overlapping attempts, and cleanup detaches only its own attachment.
+An input API success is dispatch evidence only. No silent DOM fallback after a
+browser transport error. DOM mode remains selectable without Chrome input.
+
+SCROLLING / BACKGROUND
+One native review-pane movement per recognized request, no fabricated scroll events
+or repeated correction of manual scrolling. General seeking occurs only while
+approval controls are absent, excludes navigation/code panes, and is bounded to
+12/minute. Review scanning has its own 12/minute bound. Auto-scroll off disables
+both. A disabled approval is never force-enabled; Claude must enable it normally.
+Page observation and 30-second background checks continue while armed, including
+while blocked. Frozen/discarded tabs cannot execute; Chrome may delay scheduling.
+Optional system-level keep-awake cannot wake a sleeping PC or override IT policy.
+Watch cleanup releases keep-awake on Pause, controller stop, expiry or tab closure.
+
+DIAGNOSTICS / MANUAL COMPARISON
+Save diagnostic log includes latest 120 local events, visibility/focus, readiness,
+input method/channel, protocol completion, observed button/shortcut events, UI
+clearances, blocks and stop reason. No SQL, tool bodies or fingerprints are exported.
+Record manual click (pauses helper) records the next manual approval for up to
+30 seconds and UI changes for 5 seconds after its click. It does not click/scroll.
+Do not Start/reload between automatic failure and manual comparison: that clears
+history. Ordinary Pause cancels recording. This is optional, not notifier-only mode.
+
+VALIDATION
+61 automated fixture/mocked tests passed. All JS syntax, manifest/dependency/popup
+references, and ZIP integrity checked. No live Chrome approval was executed here.
+The shortcut fallback, live background acceptance, actual popup/key handling and
+Windows lock/sleep remain UNVERIFIED. See VALIDATION.txt and included tests/.
+
+Official Input protocol reference:
+https://chromedevtools.github.io/devtools-protocol/tot/Input/
